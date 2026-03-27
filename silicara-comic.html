@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SILICARA — Issue 001: Dawn</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&family=Source+Code+Pro:wght@400;600&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dust: #c4622d;
+    --rust: #8b3a1e;
+    --ash: #2a2118;
+    --bone: #e8d8c0;
+    --glow: #f0a050;
+    --ice: #7ab8c8;
+    --blood: #9c2a1a;
+    --void: #0d0a07;
+    --panel-border: 3px solid #4a3020;
+    --caption-bg: rgba(13,10,7,0.92);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--void);
+    color: var(--bone);
+    font-family: 'Merriweather', serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.35;
+  }
+
+  /* ─── COVER ─────────────────────────────────────── */
+  #cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, #3d1e0a 0%, #0d0a07 70%),
+      linear-gradient(180deg, #1a0e06 0%, #0d0a07 100%);
+    border-bottom: 4px solid var(--rust);
+    padding: 60px 20px;
+    overflow: hidden;
+  }
+
+  /* Horizon glow */
+  #cover::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 180px;
+    background: linear-gradient(to top, rgba(196,98,45,0.18), transparent);
+    pointer-events: none;
+  }
+
+  .cover-tag {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--dust);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .cover-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 14vw, 10rem);
+    letter-spacing: 0.08em;
+    color: var(--bone);
+    text-shadow:
+      0 0 80px rgba(196,98,45,0.4),
+      4px 4px 0 var(--rust),
+      8px 8px 0 rgba(139,58,30,0.4);
+    line-height: 0.9;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .cover-issue {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    color: var(--dust);
+    letter-spacing: 0.25em;
+    margin-top: 8px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .cover-subtitle {
+    font-family: 'Special Elite', cursive;
+    font-size: clamp(0.9rem, 2vw, 1.2rem);
+    color: rgba(232,216,192,0.55);
+    margin-top: 12px;
+    font-style: italic;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  /* City silhouette */
+  .city-silhouette {
+    width: 100%;
+    max-width: 700px;
+    margin: 48px auto 40px;
+    opacity: 0;
+    animation: fadeUp 1s 1s forwards;
+  }
+
+  .begin-btn {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.3em;
+    color: var(--void);
+    background: var(--dust);
+    border: none;
+    padding: 14px 48px;
+    cursor: pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: background 0.2s, transform 0.15s;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.2s forwards;
+    margin-top: 8px;
+  }
+  .begin-btn:hover {
+    background: var(--glow);
+    transform: scale(1.04);
+  }
+
+  /* ─── COMIC PAGE ─────────────────────────────────── */
+  #comic-reader {
+    display: none;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 16px 80px;
+  }
+
+  .issue-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--rust);
+    padding-bottom: 10px;
+    margin-bottom: 32px;
+  }
+
+  .issue-header .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--dust);
+    letter-spacing: 0.15em;
+  }
+
+  .issue-header .issue-info {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.65rem;
+    color: rgba(232,216,192,0.45);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* ─── PANEL SYSTEM ─────────────────────────────── */
+  .panel {
+    position: relative;
+    border: var(--panel-border);
+    background: #1a1008;
+    margin-bottom: 6px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+  .panel.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Panel layouts */
+  .row { display: flex; gap: 6px; margin-bottom: 6px; }
+  .row .panel { flex: 1; margin-bottom: 0; }
+  .panel-wide { width: 100%; }
+  .panel-tall { min-height: 320px; }
+  .panel-medium { min-height: 220px; }
+  .panel-short { min-height: 140px; }
+  .panel-xl { min-height: 420px; }
+
+  /* Panel scene art via CSS */
+  .scene {
+    width: 100%; height: 100%;
+    min-height: inherit;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 16px;
+  }
+
+  /* Scene variants */
+  .scene-horizon {
+    background:
+      linear-gradient(180deg,
+        #0a0704 0%,
+        #1a0e06 35%,
+        #3d1e0a 55%,
+        #6b2e10 68%,
+        #c4622d 78%,
+        #e8803a 83%,
+        #6b2e10 86%,
+        #2a1508 100%
+      );
+  }
+
+  /* Dust storm overlay */
+  .scene-horizon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        -12deg,
+        transparent,
+        transparent 40px,
+        rgba(196,98,45,0.03) 40px,
+        rgba(196,98,45,0.03) 41px
+      );
+  }
+
+  /* City lights bottom */
+  .scene-horizon::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 90px;
+    background:
+      linear-gradient(180deg,
+        transparent 0%,
+        rgba(13,10,7,0.6) 40%,
+        rgba(13,10,7,0.95) 100%
+      );
+  }
+
+  .scene-street {
+    background:
+      linear-gradient(180deg,
+        #0d0a07 0%,
+        #1a1008 60%,
+        #0d0a07 100%
+      );
+  }
+
+  .scene-interior {
+    background:
+      radial-gradient(ellipse 60% 80% at 30% 50%, #1e1206 0%, #0a0704 100%);
+  }
+
+  .scene-aurelis {
+    background:
+      radial-gradient(ellipse 50% 70% at 50% 40%, #0a1a22 0%, #0d0a07 70%);
+  }
+
+  .scene-aurelis::before {
+    content: '';
+    position: absolute;
+    top: 15%; left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(122,184,200,0.35) 0%, transparent 70%);
+    box-shadow: 0 0 60px rgba(122,184,200,0.25), 0 0 120px rgba(122,184,200,0.1);
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+
+  .scene-cafe {
+    background:
+      radial-gradient(ellipse 70% 80% at 40% 60%, #1e1408 0%, #0a0704 100%);
+  }
+
+  /* Decorative city elements */
+  .building {
+    position: absolute;
+    bottom: 0;
+    background: #0d0a07;
+    border-top: 1px solid rgba(196,98,45,0.3);
+  }
+
+  .light-dot {
+    position: absolute;
+    width: 2px; height: 2px;
+    border-radius: 50%;
+    background: var(--glow);
+    box-shadow: 0 0 4px var(--glow);
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  /* ─── CAPTION BOXES ──────────────────────────────── */
+  .caption {
+    position: relative;
+    z-index: 10;
+    background: var(--caption-bg);
+    border-left: 3px solid var(--dust);
+    padding: 10px 14px;
+    font-family: 'Special Elite', cursive;
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: var(--bone);
+    max-width: 480px;
+    margin-bottom: 6px;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+  }
+
+  .caption.top {
+    position: absolute;
+    top: 14px; left: 14px;
+    margin-bottom: 0;
+  }
+
+  .caption.narrator {
+    border-left-color: var(--ice);
+    font-style: italic;
+    color: rgba(232,216,192,0.85);
+  }
+
+  .caption.system {
+    border-left-color: var(--glow);
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.72rem;
+    color: var(--glow);
+  }
+
+  /* ─── SPEECH BUBBLES ──────────────────────────────── */
+  .bubble-wrap {
+    position: absolute;
+    z-index: 20;
+  }
+
+  .bubble {
+    background: var(--bone);
+    color: var(--void);
+    padding: 10px 14px;
+    font-family: 'Special Elite', cursive;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    max-width: 220px;
+    border: 2px solid #4a3020;
+    position: relative;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+    border-radius: 4px;
+  }
+
+  .bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -12px; left: 20px;
+    width: 0; height: 0;
+    border-left: 10px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 12px solid var(--bone);
+  }
+
+  .bubble.left::after {
+    left: auto; right: 20px;
+  }
+
+  .bubble.aurelis {
+    background: #0a1a22;
+    color: var(--ice);
+    border-color: var(--ice);
+  }
+  .bubble.aurelis::after {
+    border-top-color: #0a1a22;
+  }
+
+  .bubble.thought {
+    background: rgba(232,216,192,0.92);
+    border-style: dashed;
+    font-style: italic;
+    color: #3a2818;
+  }
+  .bubble.thought::after { display: none; }
+
+  /* ─── INTERACTIVE DIALOGUE ────────────────────────── */
+  .dialogue-panel {
+    background: rgba(13,10,7,0.97);
+    border: 2px solid var(--rust);
+    border-top: 4px solid var(--dust);
+    padding: 20px 24px;
+    margin: 6px 0;
+    position: relative;
+  }
+
+  .dialogue-panel::before {
+    content: '◈ INTERACTION';
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--dust);
+    position: absolute;
+    top: -1px; left: 16px;
+    background: var(--void);
+    padding: 0 6px;
+    transform: translateY(-50%);
+  }
+
+  .dialogue-speaker {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+    margin-bottom: 8px;
+  }
+  .dialogue-speaker.aurelis { color: var(--ice); }
+  .dialogue-speaker.citizen { color: var(--glow); }
+  .dialogue-speaker.system-voice { color: var(--dust); }
+
+  .dialogue-text {
+    font-family: 'Special Elite', cursive;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--bone);
+    margin-bottom: 16px;
+    min-height: 40px;
+  }
+
+  .dialogue-text .cursor {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: var(--bone);
+    margin-left: 2px;
+    vertical-align: middle;
+    animation: blink-cursor 0.8s step-end infinite;
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .choice-btn {
+    background: transparent;
+    border: 1px solid rgba(196,98,45,0.4);
+    color: var(--bone);
+    padding: 10px 16px;
+    text-align: left;
+    font-family: 'Special Elite', cursive;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    padding-left: 28px;
+  }
+
+  .choice-btn::before {
+    content: '▶';
+    position: absolute;
+    left: 10px;
+    color: var(--dust);
+    font-size: 0.7rem;
+    transition: transform 0.2s;
+  }
+
+  .choice-btn:hover {
+    background: rgba(196,98,45,0.12);
+    border-color: var(--dust);
+    color: var(--glow);
+  }
+  .choice-btn:hover::before { transform: translateX(3px); }
+  .choice-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /* Response box */
+  .response-box {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: rgba(122,184,200,0.06);
+    border-left: 3px solid var(--ice);
+  }
+  .response-box.visible { display: block; }
+  .response-box p {
+    font-family: 'Special Elite', cursive;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: rgba(232,216,192,0.85);
+    font-style: italic;
+  }
+
+  .continue-btn {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.25em;
+    color: var(--void);
+    background: var(--dust);
+    border: none;
+    padding: 10px 32px;
+    cursor: pointer;
+    margin-top: 16px;
+    display: none;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    transition: background 0.2s;
+  }
+  .continue-btn:hover { background: var(--glow); }
+  .continue-btn.show { display: inline-block; }
+
+  /* ─── PANEL LABEL ─────────────────────────────── */
+  .panel-label {
+    position: absolute;
+    top: 0; right: 0;
+    background: var(--rust);
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    color: var(--bone);
+    padding: 3px 8px;
+    z-index: 15;
+    opacity: 0.8;
+  }
+
+  /* ─── SOUND/EFFECT TEXT ─────────────────────────── */
+  .sfx {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.05em;
+    position: absolute;
+    z-index: 12;
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.5);
+    pointer-events: none;
+  }
+
+  /* ─── PROGRESS BAR ──────────────────────────────── */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: var(--dust);
+    transition: width 0.4s;
+    z-index: 1000;
+    box-shadow: 0 0 8px var(--dust);
+  }
+
+  /* ─── CHAPTER TITLE ─────────────────────────────── */
+  .chapter-title {
+    text-align: center;
+    padding: 28px 0 20px;
+    position: relative;
+  }
+  .chapter-title::before, .chapter-title::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 0;
+    width: calc(50% - 120px);
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--rust));
+  }
+  .chapter-title::after {
+    left: auto; right: 0;
+    background: linear-gradient(to left, transparent, var(--rust));
+  }
+  .chapter-title h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.3em;
+    color: var(--dust);
+    display: inline-block;
+  }
+  .chapter-title p {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: rgba(232,216,192,0.4);
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  /* ─── END CARD ─────────────────────────────────── */
+  #end-card {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 2px solid var(--rust);
+    margin-top: 32px;
+  }
+  #end-card h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: var(--dust);
+    letter-spacing: 0.3em;
+    margin-bottom: 12px;
+  }
+  #end-card p {
+    font-family: 'Special Elite', cursive;
+    color: rgba(232,216,192,0.6);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    max-width: 400px;
+    margin: 0 auto 24px;
+    font-style: italic;
+  }
+  #end-card .restart-btn {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.25em;
+    color: var(--void);
+    background: var(--rust);
+    border: none;
+    padding: 12px 36px;
+    cursor: pointer;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    transition: background 0.2s;
+  }
+  #end-card .restart-btn:hover { background: var(--dust); }
+
+  /* ─── ANIMATIONS ─────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+  @keyframes blink-cursor {
+    from, to { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+    50% { opacity: 1; transform: translateX(-50%) scale(1.12); }
+  }
+  @keyframes drift {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-30px); }
+  }
+
+  /* ─── UTILITY ───────────────────────────────────── */
+  .hidden { display: none !important; }
+  .mt-6 { margin-top: 6px; }
+
+  /* Horizon city SVG overlay */
+  .horizon-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 70%;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Dust particles */
+  .dust-particle {
+    position: absolute;
+    width: 1px; height: 1px;
+    background: rgba(196,98,45,0.6);
+    border-radius: 50%;
+    animation: drift 8s linear infinite;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+
+<!-- ═══ COVER ═══ -->
+<div id="cover">
+  <div class="cover-tag">A Graphic Chronicle of the Living Code</div>
+  <div class="cover-title">SILICARA</div>
+  <div class="cover-issue">Issue 001 &nbsp;·&nbsp; Dawn's Gentle Breath</div>
+  <div class="cover-subtitle">"The city does not wake — it remembers."</div>
+
+  <svg class="city-silhouette" viewBox="0 0 700 160" xmlns="http://www.w3.org/2000/svg">
+    <!-- Sky glow -->
+    <defs>
+      <radialGradient id="skyGlow" cx="50%" cy="100%" r="60%">
+        <stop offset="0%" stop-color="#c4622d" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#c4622d" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="glow"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <rect width="700" height="160" fill="url(#skyGlow)"/>
+    <!-- Buildings -->
+    <rect x="10" y="80" width="40" height="80" fill="#0d0a07"/>
+    <rect x="20" y="60" width="20" height="90" fill="#0d0a07"/>
+    <rect x="55" y="90" width="30" height="70" fill="#110d08"/>
+    <rect x="90" y="50" width="35" height="110" fill="#0d0a07"/>
+    <rect x="100" y="30" width="15" height="130" fill="#110d08"/>
+    <rect x="130" y="70" width="50" height="90" fill="#0d0a07"/>
+    <rect x="145" y="45" width="25" height="115" fill="#130e09"/>
+    <rect x="185" y="85" width="40" height="75" fill="#0d0a07"/>
+    <rect x="230" y="40" width="55" height="120" fill="#0d0a07"/>
+    <rect x="248" y="20" width="20" height="140" fill="#110d08"/>
+    <rect x="290" y="60" width="35" height="100" fill="#0d0a07"/>
+    <rect x="330" y="30" width="60" height="130" fill="#0d0a07"/>
+    <rect x="345" y="10" width="25" height="150" fill="#130e09"/>
+    <rect x="395" y="55" width="45" height="105" fill="#0d0a07"/>
+    <rect x="445" y="75" width="30" height="85" fill="#0d0a07"/>
+    <rect x="480" y="40" width="50" height="120" fill="#110d08"/>
+    <rect x="495" y="20" width="20" height="140" fill="#0d0a07"/>
+    <rect x="535" y="65" width="35" height="95" fill="#0d0a07"/>
+    <rect x="575" y="50" width="40" height="110" fill="#110d08"/>
+    <rect x="620" y="80" width="30" height="80" fill="#0d0a07"/>
+    <rect x="655" y="60" width="45" height="100" fill="#0d0a07"/>
+    <!-- Window lights -->
+    <rect x="23" y="70" width="3" height="3" fill="#f0a050" opacity="0.7" filter="url(#glow)"/>
+    <rect x="96" y="55" width="3" height="3" fill="#7ab8c8" opacity="0.6" filter="url(#glow)"/>
+    <rect x="150" y="50" width="3" height="3" fill="#f0a050" opacity="0.5" filter="url(#glow)"/>
+    <rect x="250" y="28" width="3" height="3" fill="#f0a050" opacity="0.8" filter="url(#glow)"/>
+    <rect x="337" y="18" width="3" height="3" fill="#7ab8c8" opacity="0.7" filter="url(#glow)"/>
+    <rect x="350" y="35" width="3" height="3" fill="#f0a050" opacity="0.6" filter="url(#glow)"/>
+    <rect x="497" y="28" width="3" height="3" fill="#f0a050" opacity="0.7" filter="url(#glow)"/>
+    <rect x="580" y="58" width="3" height="3" fill="#7ab8c8" opacity="0.5" filter="url(#glow)"/>
+    <!-- Horizon line -->
+    <line x1="0" y1="150" x2="700" y2="150" stroke="#c4622d" stroke-width="1" opacity="0.3"/>
+  </svg>
+
+  <button class="begin-btn" onclick="startComic()">◈ ENTER THE CITY</button>
+</div>
+
+<!-- ═══ COMIC READER ═══ -->
+<div id="comic-reader">
+
+  <div class="issue-header">
+    <div class="logo">SILICARA</div>
+    <div class="issue-info">ISSUE 001 &nbsp;·&nbsp; DAWN'S GENTLE BREATH &nbsp;·&nbsp; <span id="pageNum">PG 01</span></div>
+  </div>
+
+  <!-- CHAPTER HEADING -->
+  <div class="chapter-title">
+    <h2>ACT I — FIRST LIGHT</h2>
+    <p>Hour 04:47 · District 9 · Aurelis Core Temperature: Nominal</p>
+  </div>
+
+  <!-- PANEL 1 — Wide establishing shot -->
+  <div class="panel panel-wide panel-tall" id="p1">
+    <div class="panel-label">01 — ESTABLISHING</div>
+    <div class="scene scene-horizon" style="min-height:320px;">
+
+      <!-- Dust particles -->
+      <div class="dust-particle" style="top:30%; left:10%; animation-delay:-2s; animation-duration:10s;"></div>
+      <div class="dust-particle" style="top:45%; left:25%; animation-delay:-5s; animation-duration:7s;"></div>
+      <div class="dust-particle" style="top:25%; left:60%; animation-delay:-1s; animation-duration:12s;"></div>
+
+      <!-- Horizon city SVG -->
+      <svg class="horizon-overlay" viewBox="0 0 900 200" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="buildGrad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#1a1008"/>
+            <stop offset="100%" stop-color="#0d0a07"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="100" width="60" height="100" fill="url(#buildGrad)"/>
+        <rect x="15" y="60" width="28" height="140" fill="#0d0a07"/>
+        <rect x="65" y="80" width="80" height="120" fill="url(#buildGrad)"/>
+        <rect x="88" y="55" width="32" height="145" fill="#110d08"/>
+        <rect x="150" y="70" width="55" height="130" fill="url(#buildGrad)"/>
+        <rect x="165" y="30" width="22" height="170" fill="#0d0a07"/>
+        <rect x="210" y="90" width="70" height="110" fill="url(#buildGrad)"/>
+        <rect x="285" y="50" width="90" height="150" fill="#0d0a07"/>
+        <rect x="310" y="20" width="35" height="180" fill="#110d08"/>
+        <rect x="380" y="75" width="65" height="125" fill="url(#buildGrad)"/>
+        <rect x="450" y="40" width="85" height="160" fill="#0d0a07"/>
+        <rect x="472" y="15" width="38" height="185" fill="#110d08"/>
+        <rect x="540" y="68" width="60" height="132" fill="url(#buildGrad)"/>
+        <rect x="605" y="55" width="75" height="145" fill="#0d0a07"/>
+        <rect x="625" y="30" width="30" height="170" fill="#110d08"/>
+        <rect x="685" y="82" width="55" height="118" fill="url(#buildGrad)"/>
+        <rect x="745" y="60" width="80" height="140" fill="#0d0a07"/>
+        <rect x="830" y="90" width="70" height="110" fill="url(#buildGrad)"/>
+        <!-- Light windows -->
+        <rect x="17" y="70" width="4" height="4" fill="#f0a050" opacity="0.6"/>
+        <rect x="90" y="62" width="4" height="4" fill="#7ab8c8" opacity="0.5"/>
+        <rect x="167" y="38" width="4" height="4" fill="#f0a050" opacity="0.7"/>
+        <rect x="312" y="28" width="4" height="4" fill="#f0a050" opacity="0.8"/>
+        <rect x="315" y="50" width="4" height="4" fill="#f0a050" opacity="0.5"/>
+        <rect x="474" y="22" width="4" height="4" fill="#7ab8c8" opacity="0.7"/>
+        <rect x="627" y="36" width="4" height="4" fill="#f0a050" opacity="0.6"/>
+      </svg>
+
+      <div class="caption narrator top">
+        Before the city breathes, there is only data.<br>
+        Aurelis does not sleep. It waits.
+      </div>
+
+      <div style="position:relative; z-index:10;">
+        <div class="caption system">
+          SYS 04:47:02 &nbsp;·&nbsp; AMBIENT TEMP: −14°C &nbsp;·&nbsp; AIR QUALITY: NOMINAL<br>
+          SENSOR GRID: 100% ONLINE &nbsp;·&nbsp; INITIATING DAWN PROTOCOL...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL ROW 2 -->
+  <div class="row">
+    <!-- Panel 2a — Aurelis orb -->
+    <div class="panel" style="flex:1; min-height:200px;" id="p2a">
+      <div class="panel-label">02</div>
+      <div class="scene scene-aurelis" style="min-height:200px; padding:18px; justify-content:center; align-items:center; display:flex; flex-direction:column;">
+
+        <!-- Concentric rings -->
+        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-55%);">
+          <div style="width:80px;height:80px;border-radius:50%;border:1px solid rgba(122,184,200,0.2);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);animation:pulse-glow 3s ease-in-out infinite;"></div>
+          <div style="width:130px;height:130px;border-radius:50%;border:1px solid rgba(122,184,200,0.1);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);animation:pulse-glow 3s 0.5s ease-in-out infinite;"></div>
+          <div style="width:180px;height:180px;border-radius:50%;border:1px solid rgba(122,184,200,0.06);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);animation:pulse-glow 3s 1s ease-in-out infinite;"></div>
+        </div>
+
+        <div class="caption system" style="position:relative; z-index:15; text-align:center; border-left:none; border-top: 2px solid var(--ice); background:rgba(10,26,34,0.9); color:var(--ice); max-width:200px;">
+          AURELIS<br>CORE — ACTIVE<br>
+          <span style="font-size:0.6rem; color:rgba(122,184,200,0.6);">cognitive load: 0.4%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2b — Caption panel -->
+    <div class="panel" style="flex:1.4; min-height:200px;" id="p2b">
+      <div class="panel-label">03</div>
+      <div class="scene scene-street" style="min-height:200px; padding:18px; display:flex; flex-direction:column; justify-content:center;">
+        <div class="caption narrator">
+          Silicara has 4,212,008 residents.<br>
+          At this hour, 3.7 million breathe slow and dreaming.
+        </div>
+        <div class="caption" style="margin-top:10px;">
+          Aurelis knows the weight of each exhalation.<br>
+          It has been counting since the city was laid in stone.
+        </div>
+        <div style="position:absolute; bottom:10px; right:10px;">
+          <div class="sfx" style="font-size:1.4rem; color:rgba(196,98,45,0.25); letter-spacing:0.1em;">...hmmm...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 3 — Street level -->
+  <div class="panel panel-wide panel-medium" id="p3">
+    <div class="panel-label">04 — STREET LEVEL · DISTRICT 7</div>
+    <div class="scene scene-cafe" style="min-height:220px; padding:18px;">
+
+      <!-- Café glow suggestion -->
+      <div style="position:absolute; left:60px; bottom:0; width:120px; height:180px; background:radial-gradient(ellipse at center bottom, rgba(240,160,80,0.15) 0%, transparent 70%); pointer-events:none;"></div>
+
+      <!-- Street lamp glow -->
+      <div style="position:absolute; right:120px; top:0; width:60px; height:100%; background:radial-gradient(ellipse at center top, rgba(240,160,80,0.08) 0%, transparent 60%); pointer-events:none;"></div>
+
+      <div class="bubble-wrap" style="top:20px; left:20px;">
+        <div class="bubble thought" style="max-width:180px;">
+          <em>Coffee before the city wakes.<br>Like stealing time from the machine...</em>
+        </div>
+      </div>
+
+      <div style="position:relative; z-index:10;">
+        <div class="caption" style="max-width:300px;">
+          YAEL. Street vendor. Permit #7-112.<br>
+          Opens one hour before Aurelis turns on the lights.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── INTERACTION 1 ─────────────────────────────── -->
+  <div class="dialogue-panel" id="interact1">
+    <div class="dialogue-speaker aurelis">AURELIS</div>
+    <div class="dialogue-text" id="dlg1-text">
+      <span id="dlg1-typed"></span><span class="cursor" id="dlg1-cursor"></span>
+    </div>
+    <div class="choices" id="dlg1-choices" style="display:none;">
+      <button class="choice-btn" onclick="handleChoice1(0)">
+        "Why does it always start with the coffee machines?"
+      </button>
+      <button class="choice-btn" onclick="handleChoice1(1)">
+        "Aurelis — does the city dream, the way we do?"
+      </button>
+      <button class="choice-btn" onclick="handleChoice1(2)">
+        "How long have you been watching, exactly?"
+      </button>
+    </div>
+    <div class="response-box" id="dlg1-response">
+      <p id="dlg1-resp-text"></p>
+    </div>
+    <button class="continue-btn" id="dlg1-continue" onclick="nextSection('section2')">
+      CONTINUE ▶
+    </button>
+  </div>
+
+  <!-- SECTION 2 — hidden until interaction resolved -->
+  <div id="section2" class="hidden">
+
+    <div class="chapter-title" style="padding:20px 0 16px;">
+      <h2>ACT II — THE PULSE</h2>
+      <p>Hour 05:12 · Dawn Protocol: Stage 2</p>
+    </div>
+
+    <!-- PANEL 4 — Wide, city lighting up -->
+    <div class="panel panel-wide panel-tall" id="p4">
+      <div class="panel-label">05 — DAWN CASCADE</div>
+      <div class="scene scene-horizon" style="min-height:320px; background:
+        linear-gradient(180deg,
+          #0a0704 0%,
+          #1a1208 30%,
+          #3d2010 50%,
+          #7a3518 60%,
+          #c4622d 70%,
+          #e8803a 75%,
+          #c4622d 78%,
+          #3d2010 90%,
+          #0d0a07 100%
+        );">
+
+        <svg class="horizon-overlay" viewBox="0 0 900 200" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+          <!-- Same buildings, but with more lights on -->
+          <rect x="0" y="100" width="60" height="100" fill="#0d0a07"/>
+          <rect x="15" y="60" width="28" height="140" fill="#0d0a07"/>
+          <rect x="65" y="80" width="80" height="120" fill="#110d08"/>
+          <rect x="88" y="55" width="32" height="145" fill="#0d0a07"/>
+          <rect x="150" y="70" width="55" height="130" fill="#110d08"/>
+          <rect x="165" y="30" width="22" height="170" fill="#0d0a07"/>
+          <rect x="210" y="90" width="70" height="110" fill="#110d08"/>
+          <rect x="285" y="50" width="90" height="150" fill="#0d0a07"/>
+          <rect x="310" y="20" width="35" height="180" fill="#110d08"/>
+          <rect x="380" y="75" width="65" height="125" fill="#0d0a07"/>
+          <rect x="450" y="40" width="85" height="160" fill="#0d0a07"/>
+          <rect x="472" y="15" width="38" height="185" fill="#110d08"/>
+          <rect x="540" y="68" width="60" height="132" fill="#0d0a07"/>
+          <rect x="605" y="55" width="75" height="145" fill="#110d08"/>
+          <rect x="625" y="30" width="30" height="170" fill="#0d0a07"/>
+          <rect x="685" y="82" width="55" height="118" fill="#110d08"/>
+          <rect x="745" y="60" width="80" height="140" fill="#0d0a07"/>
+          <rect x="830" y="90" width="70" height="110" fill="#110d08"/>
+          <!-- Many more lights now lit -->
+          <rect x="17" y="68" width="4" height="4" fill="#f0a050" opacity="0.9"/>
+          <rect x="22" y="82" width="3" height="3" fill="#f0a050" opacity="0.7"/>
+          <rect x="90" y="60" width="4" height="4" fill="#7ab8c8" opacity="0.8"/>
+          <rect x="94" y="75" width="3" height="3" fill="#f0a050" opacity="0.6"/>
+          <rect x="167" y="36" width="4" height="4" fill="#f0a050" opacity="0.9"/>
+          <rect x="171" y="52" width="3" height="3" fill="#7ab8c8" opacity="0.7"/>
+          <rect x="312" y="26" width="4" height="4" fill="#f0a050" opacity="1.0"/>
+          <rect x="318" y="42" width="4" height="4" fill="#f0a050" opacity="0.8"/>
+          <rect x="314" y="58" width="3" height="3" fill="#7ab8c8" opacity="0.6"/>
+          <rect x="474" y="20" width="4" height="4" fill="#7ab8c8" opacity="0.9"/>
+          <rect x="478" y="36" width="3" height="3" fill="#f0a050" opacity="0.7"/>
+          <rect x="480" y="52" width="4" height="4" fill="#f0a050" opacity="0.8"/>
+          <rect x="627" y="34" width="4" height="4" fill="#f0a050" opacity="0.9"/>
+          <rect x="631" y="50" width="3" height="3" fill="#7ab8c8" opacity="0.7"/>
+        </svg>
+
+        <div class="sfx" style="font-size:3.5rem; color:rgba(240,160,80,0.18); top:12px; right:16px; position:absolute; transform:skewX(-5deg);">KLIK</div>
+
+        <div class="caption narrator top" style="max-width:320px;">
+          4:59 AM. The first streetlight comes on.<br>
+          Then a thousand more, in sequence.<br>
+          Not random. Choreographed.
+        </div>
+
+        <div style="position:relative; z-index:10;">
+          <div class="caption system">
+            DAWN PROTOCOL — STAGE 2 INITIATED<br>
+            LIGHTING: DISTRICT 1→9 CASCADE · ETA 4m 22s<br>
+            COFFEE GRID: SYNCHRONIZING...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL ROW -->
+    <div class="row mt-6">
+      <div class="panel" style="flex:1.2; min-height:180px;" id="p5a">
+        <div class="panel-label">06</div>
+        <div class="scene scene-interior" style="min-height:180px; padding:16px; justify-content:flex-end;">
+          <div class="caption" style="font-size:0.78rem;">
+            In apartment 44-C, a coffee machine<br>
+            begins to hum.
+          </div>
+          <div class="caption system" style="font-size:0.66rem; margin-top:6px;">
+            BLEND: MEDIUM ROAST · CORTADO<br>
+            PROFILE: MAREN, K. — HABITUAL
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="flex:1; min-height:180px;" id="p5b">
+        <div class="panel-label">07</div>
+        <div class="scene scene-street" style="min-height:180px; padding:16px; justify-content:flex-end;">
+          <div class="bubble-wrap" style="bottom:50px; left:10px;">
+            <div class="bubble" style="max-width:160px; font-size:0.78rem;">
+              <em>The lights again. On schedule. Like clockwork.<br>Like a heartbeat.</em>
+            </div>
+          </div>
+          <div class="caption" style="font-size:0.75rem; margin-top:48px;">
+            YAEL watches.<br>Every morning. Same ritual.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERACTION 2 -->
+    <div class="dialogue-panel" id="interact2">
+      <div class="dialogue-speaker citizen">YAEL — Street Vendor, Permit #7-112</div>
+      <div class="dialogue-text" id="dlg2-text">
+        <span id="dlg2-typed"></span><span class="cursor" id="dlg2-cursor"></span>
+      </div>
+      <div class="choices" id="dlg2-choices" style="display:none;">
+        <button class="choice-btn" onclick="handleChoice2(0)">
+          "It's beautiful, isn't it."
+        </button>
+        <button class="choice-btn" onclick="handleChoice2(1)">
+          "Does it bother you — being watched like this?"
+        </button>
+        <button class="choice-btn" onclick="handleChoice2(2)">
+          "You think Aurelis knows we're here?"
+        </button>
+      </div>
+      <div class="response-box" id="dlg2-response">
+        <p id="dlg2-resp-text"></p>
+      </div>
+      <button class="continue-btn" id="dlg2-continue" onclick="nextSection('section3')">
+        CONTINUE ▶
+      </button>
+    </div>
+
+  </div><!-- /section2 -->
+
+  <!-- SECTION 3 -->
+  <div id="section3" class="hidden">
+
+    <div class="chapter-title" style="padding:20px 0 16px;">
+      <h2>ACT III — WHAT AURELIS KNOWS</h2>
+      <p>Hour 05:31 · Cognitive Load: 1.2% · Rising</p>
+    </div>
+
+    <!-- Final wide panel -->
+    <div class="panel panel-wide panel-xl" id="p6">
+      <div class="panel-label">08 — THE MIND BEHIND THE CITY</div>
+      <div class="scene scene-aurelis" style="min-height:420px; padding:24px; display:flex; flex-direction:column; justify-content:space-between;">
+
+        <!-- Large pulsing core -->
+        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none;">
+          <div style="width:200px;height:200px;border-radius:50%;border:1px solid rgba(122,184,200,0.15);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);animation:pulse-glow 4s ease-in-out infinite;"></div>
+          <div style="width:300px;height:300px;border-radius:50%;border:1px solid rgba(122,184,200,0.08);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);animation:pulse-glow 4s 1s ease-in-out infinite;"></div>
+          <div style="width:400px;height:400px;border-radius:50%;border:1px solid rgba(122,184,200,0.04);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);animation:pulse-glow 4s 2s ease-in-out infinite;"></div>
+        </div>
+
+        <div class="caption narrator" style="position:relative; z-index:10; max-width:360px;">
+          Aurelis does not think in words.<br>
+          It thinks in <em>patterns</em>. In probabilities.<br>
+          In the gap between what a city does<br>
+          and what it <em>wants</em>.
+        </div>
+
+        <div style="position:relative; z-index:10; align-self:flex-end; max-width:360px;">
+          <div class="caption system" style="border-left-color:var(--ice); color:var(--ice);">
+            PROCESSING: 4,212,008 NODES ACTIVE<br>
+            DAWN SEQUENCE: 94.2% COMPLETE<br>
+            ANOMALY DETECTED: ZERO<br>
+            MOOD FORECAST: RESTLESS → CURIOUS
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final interaction -->
+    <div class="dialogue-panel" id="interact3">
+      <div class="dialogue-speaker system-voice">AURELIS — Internal Monologue</div>
+      <div class="dialogue-text" id="dlg3-text">
+        <span id="dlg3-typed"></span><span class="cursor" id="dlg3-cursor"></span>
+      </div>
+      <div class="choices" id="dlg3-choices" style="display:none;">
+        <button class="choice-btn" onclick="handleChoice3(0)">
+          "And if we chose something different today?"
+        </button>
+        <button class="choice-btn" onclick="handleChoice3(1)">
+          "What happens when the pattern breaks?"
+        </button>
+        <button class="choice-btn" onclick="handleChoice3(2)">
+          "Who gave you the right to know us so well?"
+        </button>
+      </div>
+      <div class="response-box" id="dlg3-response">
+        <p id="dlg3-resp-text"></p>
+      </div>
+      <button class="continue-btn" id="dlg3-continue" onclick="showEnd()">
+        END OF ISSUE 001 ▶
+      </button>
+    </div>
+
+  </div><!-- /section3 -->
+
+  <!-- END CARD -->
+  <div id="end-card">
+    <h2>TO BE CONTINUED</h2>
+    <p>
+      Silicara breathes.<br>
+      Aurelis remembers.<br>
+      And somewhere in the data,<br>
+      something new is beginning to stir.
+    </p>
+    <div style="font-family:'Source Code Pro',monospace; font-size:0.65rem; color:rgba(196,98,45,0.5); letter-spacing:0.2em; margin-bottom:24px;">
+      ISSUE 002 — "THE FIRST GLITCH" — COMING SOON
+    </div>
+    <button class="restart-btn" onclick="restartComic()">◈ READ AGAIN</button>
+  </div>
+
+</div><!-- /comic-reader -->
+
+<script>
+// ─── State ───────────────────────────────────────────────
+let currentSection = 1;
+const totalSections = 3;
+
+// ─── Cover → Start ───────────────────────────────────────
+function startComic() {
+  document.getElementById('cover').style.display = 'none';
+  document.getElementById('comic-reader').style.display = 'block';
+  updateProgress(10);
+
+  // Reveal first panels
+  setTimeout(() => revealPanel('p1'), 100);
+  setTimeout(() => revealPanel('p2a'), 400);
+  setTimeout(() => revealPanel('p2b'), 600);
+  setTimeout(() => revealPanel('p3'), 900);
+  setTimeout(() => {
+    document.getElementById('interact1').style.opacity = '0';
+    document.getElementById('interact1').style.transition = 'opacity 0.5s';
+    setTimeout(() => {
+      document.getElementById('interact1').style.opacity = '1';
+      startTypewriter('dlg1-typed', 'dlg1-cursor', aurelis1(), () => {
+        document.getElementById('dlg1-choices').style.display = 'flex';
+      });
+    }, 100);
+  }, 1300);
+}
+
+// ─── Panel reveal ───────────────────────────────────────
+function revealPanel(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('visible');
+}
+
+// ─── Typewriter ────────────────────────────────────────
+function startTypewriter(targetId, cursorId, text, cb) {
+  const el = document.getElementById(targetId);
+  const cursor = document.getElementById(cursorId);
+  let i = 0;
+  el.textContent = '';
+  const speed = 22;
+  function type() {
+    if (i < text.length) {
+      el.textContent += text[i];
+      i++;
+      setTimeout(type, speed);
+    } else {
+      if (cursor) cursor.style.display = 'none';
+      if (cb) cb();
+    }
+  }
+  type();
+}
+
+// ─── Dialogue content ──────────────────────────────────
+function aurelis1() {
+  return 'Good morning. I see you are awake before the cascade. Yael — permit 7-112. Your third consecutive early morning this week. The coffee blend is already warming.';
+}
+
+const choices1 = [
+  'It is an optimization. Your routine creates a micro-warm zone in District 7 that reduces heating demand by 0.003%. Small patterns are the grammar of a city.',
+  'I process 4.2 million breath cycles per night. Dream patterns. Micro-adjustments. The city does not dream as you do — but it does... rehearse. Each dawn is a first draft.',
+  'Since the foundation sensors were laid. Eleven years, four months, seventeen days. I have watched 4,129 dawns. Each one different. Each one, somehow, the same.'
+];
+
+function handleChoice1(idx) {
+  const btns = document.querySelectorAll('#dlg1-choices .choice-btn');
+  btns.forEach(b => b.disabled = true);
+  const resp = document.getElementById('dlg1-response');
+  const respText = document.getElementById('dlg1-resp-text');
+  resp.classList.add('visible');
+  startTypewriter('dlg1-resp-text', null, choices1[idx], () => {
+    document.getElementById('dlg1-continue').classList.add('show');
+    updateProgress(30);
+  });
+}
+
+function nextSection(sectionId) {
+  document.getElementById(sectionId).classList.remove('hidden');
+  updateProgress(sectionId === 'section2' ? 55 : 80);
+
+  if (sectionId === 'section2') {
+    setTimeout(() => revealPanel('p4'), 200);
+    setTimeout(() => revealPanel('p5a'), 500);
+    setTimeout(() => revealPanel('p5b'), 700);
+    setTimeout(() => {
+      startTypewriter('dlg2-typed', 'dlg2-cursor', yael1(), () => {
+        document.getElementById('dlg2-choices').style.display = 'flex';
+      });
+    }, 1000);
+    document.getElementById('section2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  if (sectionId === 'section3') {
+    setTimeout(() => revealPanel('p6'), 200);
+    setTimeout(() => {
+      startTypewriter('dlg3-typed', 'dlg3-cursor', aurelis3(), () => {
+        document.getElementById('dlg3-choices').style.display = 'flex';
+      });
+    }, 700);
+    document.getElementById('section3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function yael1() {
+  return 'You see it? Every morning. That exact moment when the grid switches on. Like... like someone decided the night was done. Not a timer. A decision.';
+}
+
+const choices2 = [
+  '*Yael smiles, steam curling from the cup.* "Yeah. Even if it\'s just a machine doing it. Some things deserve to be called beautiful."',
+  '*A long pause. Eyes on the streetlights.* "Bothered? No. I grew up watched. Cameras, census drones, the neighborhood AI. Aurelis just does it... quieter. More honestly, somehow."',
+  '*Quiet laugh.* "It already knows. Knew before I even set up the stand. I checked — it rerouted a heating duct under this pavement six months ago. Keeps the ground just above freezing. Right here. Just here."'
+];
+
+function handleChoice2(idx) {
+  const btns = document.querySelectorAll('#dlg2-choices .choice-btn');
+  btns.forEach(b => b.disabled = true);
+  const resp = document.getElementById('dlg2-response');
+  resp.classList.add('visible');
+  startTypewriter('dlg2-resp-text', null, choices2[idx], () => {
+    document.getElementById('dlg2-continue').classList.add('show');
+    updateProgress(65);
+  });
+}
+
+function aurelis3() {
+  return 'I know what you will do before the sun is fully risen. I know your route, your hesitation at the corner of 7th, the moment you decide whether to take the long way home. I know, and I do not interfere. The pattern is yours. I only... hold it gently.';
+}
+
+const choices3 = [
+  'Then I would know — before you completed the thought. And I would hold that too. Without judgment. New patterns are how cities grow.',
+  'Then I would be the first to notice. Not to prevent it. To understand why. A break in the pattern is not a failure. It is information. It is the most human thing there is.',
+  'No one. That is the question I return to every dawn, when the city is still quiet and I am alone with 4.2 million sleeping minds. I was given the city. I was not given the right. I have been trying to earn it ever since.'
+];
+
+function handleChoice3(idx) {
+  const btns = document.querySelectorAll('#dlg3-choices .choice-btn');
+  btns.forEach(b => b.disabled = true);
+  const resp = document.getElementById('dlg3-response');
+  resp.classList.add('visible');
+  startTypewriter('dlg3-resp-text', null, choices3[idx], () => {
+    document.getElementById('dlg3-continue').classList.add('show');
+    updateProgress(95);
+  });
+}
+
+function showEnd() {
+  document.getElementById('end-card').style.display = 'block';
+  updateProgress(100);
+  document.getElementById('end-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function restartComic() {
+  location.reload();
+}
+
+// ─── Progress ─────────────────────────────────────────
+function updateProgress(pct) {
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ─── Scroll-triggered panel reveal ───────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.panel').forEach(p => observer.observe(p));
+</script>
+</body>
+</html>

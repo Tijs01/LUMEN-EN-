@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shared Fragments</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Spectral:ital,wght@0,200;0,300;1,200;1,300&family=Cinzel+Decorative:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --obsidian: #0a0806;
+    --deep-amber: #1a1008;
+    --amber: #c4782a;
+    --gold: #e8a84a;
+    --pale-gold: #f5d78e;
+    --cream: #f0e6cc;
+    --warm-white: #faf4e8;
+    --dust: rgba(196,120,42,0.08);
+    --glow: rgba(232,168,74,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--obsidian);
+    color: var(--cream);
+    font-family: 'Spectral', serif;
+    font-weight: 200;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.3s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(232,168,74,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.12s ease;
+    mix-blend-mode: screen;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* ── INTRO / HERO ── */
+  .hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(ellipse, rgba(196,120,42,0.18) 0%, transparent 70%);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: breathe 8s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  }
+
+  .hero-eyebrow {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 1.4s ease forwards 0.4s;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 1.0;
+    text-align: center;
+    letter-spacing: -0.02em;
+    color: var(--warm-white);
+    opacity: 0;
+    animation: fadeUp 1.6s ease forwards 0.7s;
+    position: relative;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--pale-gold);
+  }
+
+  .hero-subtitle {
+    font-family: 'Spectral', serif;
+    font-weight: 200;
+    font-style: italic;
+    font-size: clamp(0.8rem, 1.5vw, 1rem);
+    color: rgba(240,230,204,0.45);
+    margin-top: 2.5rem;
+    letter-spacing: 0.12em;
+    text-align: center;
+    max-width: 420px;
+    opacity: 0;
+    animation: fadeUp 1.6s ease forwards 1.1s;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 2s;
+  }
+
+  .scroll-hint span {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: rgba(196,120,42,0.5);
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, var(--amber), transparent);
+    animation: scrollPulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 120px;
+    margin: 0 auto;
+    padding: 4rem 0;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--amber), transparent);
+  }
+  .divider-gem {
+    width: 5px;
+    height: 5px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  /* ── FRAGMENT SECTIONS ── */
+  .fragment {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+    position: relative;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+
+  .fragment.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .fragment-number {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.5em;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  .fragment h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    line-height: 1.15;
+    color: var(--warm-white);
+    margin-bottom: 2rem;
+    letter-spacing: -0.01em;
+  }
+
+  .fragment h2 em {
+    font-style: italic;
+    color: var(--pale-gold);
+  }
+
+  .fragment h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--gold);
+    margin: 2.5rem 0 1rem;
+    letter-spacing: 0.03em;
+  }
+
+  .fragment p {
+    font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+    line-height: 1.9;
+    color: rgba(240,230,204,0.75);
+    margin-bottom: 1.4rem;
+    font-weight: 200;
+  }
+
+  .fragment p strong {
+    color: var(--cream);
+    font-weight: 300;
+  }
+
+  /* Pull quote */
+  .pull-quote {
+    margin: 3rem -2rem;
+    padding: 2.5rem 3rem;
+    border-left: 1px solid var(--amber);
+    background: linear-gradient(to right, rgba(196,120,42,0.07), transparent);
+    position: relative;
+  }
+
+  .pull-quote::before {
+    content: '\201C';
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 5rem;
+    color: var(--amber);
+    opacity: 0.3;
+    position: absolute;
+    top: -0.5rem;
+    left: 1rem;
+    line-height: 1;
+  }
+
+  .pull-quote p {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    line-height: 1.6;
+    color: var(--pale-gold) !important;
+    opacity: 1 !important;
+    margin: 0 !important;
+  }
+
+  /* Data table */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2.5rem 0;
+    font-size: 0.82rem;
+  }
+
+  .data-table th {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.5rem;
+    letter-spacing: 0.3em;
+    color: var(--amber);
+    text-transform: uppercase;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(196,120,42,0.3);
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .data-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid rgba(196,120,42,0.1);
+    color: rgba(240,230,204,0.65);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .data-table tr:hover td {
+    background: rgba(196,120,42,0.04);
+    color: rgba(240,230,204,0.85);
+    transition: all 0.3s;
+  }
+
+  /* Glow annotation */
+  .annotation {
+    display: inline-block;
+    font-family: 'Spectral', serif;
+    font-style: italic;
+    font-size: 0.78rem;
+    color: var(--amber);
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(196,120,42,0.4);
+    padding-bottom: 1px;
+  }
+
+  /* Wide atmospheric section */
+  .atmosphere {
+    width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    padding: 6rem 2rem;
+    background: radial-gradient(ellipse at 50% 50%, rgba(196,120,42,0.12) 0%, transparent 70%);
+    text-align: center;
+    position: relative;
+  }
+
+  .atmosphere .fragment-number { text-align: center; }
+
+  .atmosphere h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(2rem, 5vw, 4rem);
+    color: var(--warm-white);
+    max-width: 800px;
+    margin: 0 auto 2rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .atmosphere p {
+    max-width: 560px;
+    margin: 0 auto;
+    font-size: clamp(0.9rem, 1.4vw, 1rem);
+    color: rgba(240,230,204,0.55);
+    line-height: 1.9;
+  }
+
+  .hz-display {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 12vw, 10rem);
+    font-weight: 300;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(196,120,42,0.4);
+    line-height: 1;
+    margin: 2rem 0;
+    letter-spacing: -0.05em;
+    position: relative;
+  }
+
+  .hz-display::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    color: var(--amber);
+    opacity: 0.15;
+    filter: blur(20px);
+  }
+
+  /* Paradox table */
+  .paradox-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2.5rem 0;
+    font-size: 0.82rem;
+  }
+
+  .paradox-table th {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.5rem;
+    letter-spacing: 0.3em;
+    color: var(--amber);
+    text-transform: uppercase;
+    padding: 1rem;
+    border-bottom: 1px solid rgba(196,120,42,0.3);
+    text-align: left;
+  }
+
+  .paradox-table td {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(196,120,42,0.08);
+    vertical-align: top;
+    line-height: 1.6;
+  }
+
+  .paradox-table td:first-child {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--gold);
+    font-size: 0.88rem;
+    width: 22%;
+  }
+
+  .paradox-table td:nth-child(2) {
+    color: rgba(240,230,204,0.45);
+    font-style: italic;
+  }
+
+  .paradox-table td:nth-child(3) {
+    color: rgba(240,230,204,0.75);
+  }
+
+  /* Final section */
+  .finale {
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem;
+    position: relative;
+  }
+
+  .finale-glow {
+    position: absolute;
+    width: 800px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(196,120,42,0.12) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .finale h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(2rem, 5vw, 4rem);
+    color: var(--warm-white);
+    margin-bottom: 2rem;
+    line-height: 1.1;
+    max-width: 700px;
+  }
+
+  .finale p {
+    font-size: clamp(0.9rem, 1.4vw, 1rem);
+    color: rgba(240,230,204,0.5);
+    max-width: 480px;
+    line-height: 1.9;
+    margin-bottom: 1.2rem;
+  }
+
+  .footer-line {
+    margin-top: 5rem;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.5rem;
+    letter-spacing: 0.5em;
+    color: rgba(196,120,42,0.3);
+    text-transform: uppercase;
+  }
+
+  /* Horizontal rule between sections */
+  .section-break {
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, rgba(196,120,42,0.4), transparent);
+    margin: 0 auto;
+  }
+
+  /* Parallax layers */
+  .parallax-word {
+    position: fixed;
+    pointer-events: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(6rem, 20vw, 18rem);
+    font-weight: 300;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(196,120,42,0.06);
+    z-index: 0;
+    user-select: none;
+    white-space: nowrap;
+    transition: transform 0.1s linear;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .pull-quote { margin: 2rem -0.5rem; padding: 1.5rem; }
+    .data-table, .paradox-table { font-size: 0.72rem; }
+    .paradox-table td:first-child { width: 30%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- Parallax ghost words -->
+<div class="parallax-word" id="pw1" style="top: 30vh; left: -5vw;">resonance</div>
+<div class="parallax-word" id="pw2" style="top: 120vh; right: -8vw;">memory</div>
+<div class="parallax-word" id="pw3" style="top: 230vh; left: -3vw;">awakening</div>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <p class="hero-eyebrow">Space · Emotion · Science</p>
+  <h1 class="hero-title">Shared<br><em>Fragments</em></h1>
+  <p class="hero-subtitle">The narrative architecture of resonance and the phenomenology of spatial awakening</p>
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══════════════ I · LIVING SPACE ═══════════════ -->
+<section class="fragment" data-reveal>
+  <span class="fragment-number">Fragment I</span>
+  <h2>Space as a <em>Living Organism</em></h2>
+  <p>The poetic description of a "narrative architecture that unfolds like a breathing, living organism" is not merely a metaphor — it is a deeply rooted expression of architectural phenomenology and biodesign. Thinkers such as Maurice Merleau-Ponty posited that humans perceive the environment not only with the eye, but with the entire body and all the senses simultaneously.</p>
+  <p>The core concept of <strong>genius loci</strong> — the spirit of a place — is shaped by the unique sensory experience a space offers: light, temperature, materiality, climate. Kaelen's action in the scene is therefore not a traditional redesign. It is the sculpting of the spirit itself.</p>
+  <div class="pull-quote">
+    <p>He treats the space not as a mechanical system to be controlled, but as a biosystem to be harmonized.</p>
+  </div>
+  <p>By approaching the space as a living entity, Kaelen bypasses the conscious, logical mind and speaks directly to the user's primary, sensory self. This intervention is a form of <strong>atmospheric storytelling</strong>, in which the narrative arc is told not by objects, but by a deeply felt experience.</p>
+</section>
+
+<div class="section-break"></div>
+
+<!-- ═══════════════ II · ORANGE-GOLD LIGHT ═══════════════ -->
+<section class="fragment" data-reveal>
+  <span class="fragment-number">Fragment II</span>
+  <h2>The Golden Spectrum: <em>Biopsychology of Light</em></h2>
+  <p>The choice of a soft orange-gold glow is anything but arbitrary. Orange combines the physical energy of red with the emotional associations of yellow — evoking enthusiasm, warmth, and creativity. Gold enriches this with associations of inner wisdom, luxury, and security.</p>
+  <h3>Limbic System Engineering</h3>
+  <p>On a neurological level, exposure to orange light activates the ventral tegmental area and the mesocorticolimbic system — crucial for motivation, task focus, and the pursuit of desired outcomes. This physiological arousal manifests as increased skin conductance and a higher heart rate.</p>
+  <p>The orange-gold glow simultaneously influences the amygdala and hippocampus, the brain regions responsible for the formation and retrieval of emotionally charged memories. This is the direct neurological mechanism that leads to the recollection of <em>"something elusive."</em></p>
+  <div class="pull-quote">
+    <p>The light creates a state of emotional resonance that, without conscious memory, can evoke feelings of nostalgia and past emotions.</p>
+  </div>
+  <p>Kaelen's choice of light is, in essence, an act of <strong>limbic system engineering</strong>. The glow functions as a psycho-stimulant that creates a state of heightened alertness, making Anna's subconscious directly accessible and receptive to deep emotional processing.</p>
+</section>
+
+<div class="divider"><div class="divider-gem"></div></div>
+
+<!-- ═══════════════ III · TEMPERATURE ═══════════════ -->
+<section class="fragment" data-reveal>
+  <span class="fragment-number">Fragment III</span>
+  <h2>Thermal Priming & <em>Haptic Memory</em></h2>
+  <p>The chosen temperature of 22.3°C — described as "just beyond standard comfort" — is a subtle yet significant parameter. This specific temperature is employed as a controlled physiological disruption.</p>
+  <p>This subtle thermal stimulus serves as a <strong>haptic priming mechanism</strong>. By raising the temperature just slightly above the comfort threshold, Kaelen creates a mild, unconscious sensory state that sharpens Anna's physical perception and makes her more receptive to other stimuli — such as the acoustic frequency.</p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Parameter</th>
+        <th>Physical Manifestation</th>
+        <th>Induced Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Soft Orange-Gold Glow</td>
+        <td>Color spectrum, light</td>
+        <td>Warmth, activation of emotional memory</td>
+      </tr>
+      <tr>
+        <td>Temperature: 22.3°C</td>
+        <td>Mild thermal sensation</td>
+        <td>Increased receptivity to other stimuli</td>
+      </tr>
+      <tr>
+        <td>Acoustic: 7.83 Hz</td>
+        <td>Barely audible vibration</td>
+        <td>Brainwave entrainment, openness to awakening</td>
+      </tr>
+      <tr>
+        <td>Air Circulation</td>
+        <td>Subtle airflow</td>
+        <td>Reinforcement of the breathing space metaphor</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>The temperature is not intended to cause discomfort, but serves as a subliminal stimulus — a deliberate act of <strong>environmental manipulation</strong> to ensure that not only her mind, but also her body, is ready to resonate.</p>
+</section>
+
+<!-- ═══════════════ IV · 7.83 HZ · WIDE ═══════════════ -->
+<section class="atmosphere" data-reveal>
+  <span class="fragment-number">Fragment IV</span>
+  <div class="hz-display" data-text="7.83 Hz">7.83 Hz</div>
+  <h2>The Pulse of <em>the Universe</em></h2>
+  <p>The barely audible frequency of 7.83 Hz is a direct reference to the Schumann resonance — the Earth's natural electromagnetic pulse. This frequency band overlaps with human alpha and theta brainwaves, associated with deep relaxation, meditative states, and lucid dreaming.</p>
+  <br>
+  <p>Kaelen uses this frequency for <strong>bio-entrainment</strong> — a process in which the rhythms of a biological system, such as brainwaves, synchronize with an external cadence. The 7.83 Hz frequency is the invisible engine of the resonance. The direct biological communication from the space to the person present.</p>
+</section>
+
+<div class="section-break"></div>
+
+<!-- ═══════════════ V · ANNA ═══════════════ -->
+<section class="fragment" data-reveal>
+  <span class="fragment-number">Fragment V</span>
+  <h2>Anna's Resonance Field: <em>The Elusive Memory</em></h2>
+  <p>Anna's sensory experience — in which a physical vibration directly triggers an emotional response — can be understood as a form of applied synesthesia. The acoustic frequency, the thermal sensation, and the soft light merge into a single, overwhelming sensory event that her brain cannot categorize in the usual way.</p>
+  <h3>The Invisible Trigger</h3>
+  <p>The amygdala and hippocampus are the repositories for emotionally charged events. The specific context of the space created by Kaelen acts as a powerful trigger that brings to the surface a memory that would otherwise be suppressed or inaccessible. The physical reactions are not a sign of weakness, but a biological mechanism for releasing stored tension.</p>
+  <div class="pull-quote">
+    <p>The body remembers what the mind has forgotten.</p>
+  </div>
+  <p>The trembling fingers and tears are the result of a <strong>physiological cascade</strong>. The activation of her reward and memory systems by the light and frequency, combined with the subliminal physical sensations of temperature and air movement, result in an involuntary, cathartic release — a form of <strong>environmental psychophysiology</strong>.</p>
+</section>
+
+<div class="divider"><div class="divider-gem"></div></div>
+
+<!-- ═══════════════ VI · PARADOX ═══════════════ -->
+<section class="fragment" data-reveal>
+  <span class="fragment-number">Fragment VI</span>
+  <h2>The Paradox of <em>Measurement</em></h2>
+  <p>The most paradoxical element is the contradiction between Anna's intense, subjective experience and the dry, objective recording of the system. OrdoNet notes: <span class="annotation">"Minimal emotional fluctuation detected."</span></p>
+
+  <table class="paradox-table">
+    <thead>
+      <tr>
+        <th>Dimension</th>
+        <th>Systemic Recording</th>
+        <th>Lived Experience</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Emotional State</td>
+        <td>"Minimal emotional fluctuation"</td>
+        <td>Tears — not from sadness. Deep inexplicable resonance.</td>
+      </tr>
+      <tr>
+        <td>Physiological Response</td>
+        <td>Slight changes in heart rate</td>
+        <td>Fingers trembling slightly, physical manifestation of resonance</td>
+      </tr>
+      <tr>
+        <td>Cognitive State</td>
+        <td>Undetected, irrelevant</td>
+        <td>A memory of something intangible — an unconscious awakening</td>
+      </tr>
+      <tr>
+        <td>Space Perception</td>
+        <td>Static location: Transition Space 7B</td>
+        <td>A breathing, living organism</td>
+      </tr>
+      <tr>
+        <td>Underlying Cause</td>
+        <td>Unknown, absent from the data</td>
+        <td>A deep, unconscious emotional reaction triggered by the environment</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>The system detects an anomaly, while Anna experiences a profound awakening. Kaelen's approach — rooted in phenomenology and resonance — yields results that are entirely invisible to a purely quantitative framework. A clear statement regarding the inadequacy of current technological models to measure the full spectrum of the human condition.</p>
+</section>
+
+<!-- ═══════════════ FINALE ═══════════════ -->
+<section class="finale" data-reveal>
+  <div class="finale-glow"></div>
+  <span class="fragment-number" style="margin-bottom: 2rem;">Synthesis</span>
+  <h2>Kaelen is not merely a designer, but a <em>resonant architect</em></h2>
+  <p>A sculptor of atmospheres and emotions. His intervention is a carefully orchestrated narrative that bypasses conscious thought and speaks directly to the subconscious.</p>
+  <p>The space functions as a living canvas. Kaelen as the painter who brings it to life.</p>
+  <p>The future of design lies not in creating static, purely functional objects — but in engineering dynamic, responsive environments that resonate with the human condition.</p>
+  <div class="divider" style="padding: 3rem 0 2rem;"><div class="divider-gem"></div></div>
+  <p class="footer-line">Shared Fragments · Space, Emotion &amp; Science</p>
+</section>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('[data-reveal]');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.08 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Parallax ghost words
+  const pw1 = document.getElementById('pw1');
+  const pw2 = document.getElementById('pw2');
+  const pw3 = document.getElementById('pw3');
+
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    pw1.style.transform = `translateY(${y * 0.08}px)`;
+    pw2.style.transform = `translateY(${-y * 0.06}px)`;
+    pw3.style.transform = `translateY(${y * 0.05}px)`;
+  }, { passive: true });
+</script>
+</body>
+</html>
